@@ -519,7 +519,8 @@ function stepEnemies() {
       if (e.k === 'spy') { const w = Math.sin(e.ph) * 0.9; e.x += -dy / d * w; e.y += dx / d * w; }
     }
     if (e.k === 'spy' && e.sc <= 0 && dmn.dash <= 0 && Math.hypot(e.x - dmn.x, e.y - dmn.y) < 10) {
-      const took = Math.min(3, cycles); cycles -= took; e.sc = 90; fx(SFX.back, 10);
+      const took = Math.min(3, cycles);
+      if (took > 0) { cycles -= took; e.sc = 90; fx(SFX.back, 10); } // at 0 Cycles there is nothing to steal: no sound, no cooldown
       if (took >= 0.1) floatText(`-${+took.toFixed(1)} CY`, dmn.x, dmn.y - 10, C.RED);
     }
     if (e.st === 1 && --e.lk <= 0) { e.lk = 150; if (pools.length < 6) pools.push({ x: e.x, y: e.y, l: 360 }); }
@@ -727,9 +728,14 @@ function updateClear() {
 function gameOver() {
   if (state !== 'wave') return;
   state = 'over'; timer = 0; play(SONG.crash); fx(SFX.over);
+  bankShards();
+  rank = insertTop({ score, initials: lastInitials(), wave });
+}
+
+/** A run's NVRAM shards are kept however it ends: a crash, a restart or a quit (doc 14: never lost). */
+function bankShards() {
   shardsWon = (wave - 1) + Math.floor(score / 2000) + chips;
   dset(NV_SHARDS, dget(NV_SHARDS) + shardsWon); dset(NV_TOTAL, dget(NV_TOTAL) + shardsWon);
-  rank = insertTop({ score, initials: lastInitials(), wave });
 }
 
 function updateOver() {
@@ -783,8 +789,11 @@ function updatePause() {
   else if (pressed(A) || pressed(START)) {
     fx(SFX.select);
     if (pauseSel === 0) paused = false;
-    else if (pauseSel === 1) newRun();
-    else toTitle();
+    else { // restarting or quitting abandons the run: its shards are banked, the top 10 records nothing
+      bankShards();
+      if (pauseSel === 1) { newRun(); if (shardsWon) say(`+${shardsWon} NVRAM SHARDS BANKED`, C.AMBER, 150); }
+      else toTitle();
+    }
   }
 }
 

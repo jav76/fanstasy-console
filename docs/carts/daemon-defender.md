@@ -5,8 +5,8 @@
 **Shelf and players:** Strategy; 1 player (`genre` and `players` in `carts/src/daemon-defender/meta.json`).
 **Cart source:** `carts/src/daemon-defender/` → `carts/daemon-defender.nova`
 
-A port of the Godot 4 concept *Daemon Defender* (its design docs: `~/Documents/GitHub/DaemonDefender/docs/`, not in this
-repository). Where the concept leaves a number open, this spec picks one; those picks are listed under Open questions.
+A port of Jaret's Godot 4 concept *Daemon Defender*. Its design docs are not public, so this spec stands on its own:
+where the concept leaves a number open, it picks one, and those picks are listed under Open questions.
 
 ---
 
@@ -121,7 +121,7 @@ sometimes brings a second one at once); spawning waits while 60 threats are aliv
 | Packet | 2 | 0.36 | 1 | 2 | 10 | straight at the core |
 | Worm | 2 × 5 segments | 0.34 | 1 each | 1 each | 10 each | segments follow the head 6 px apart |
 | Trojan | 16 | 0.22 | 3 | 6 | 40 | releases 3 packets when killed |
-| Spyware | 4 | 0.60 | 1 | 3 | 20 | weaves; steals 3 Cycles from the Daemon on contact (once per 90 f) |
+| Spyware | 4 | 0.60 | 1 | 3 | 20 | weaves; steals up to 3 Cycles from the Daemon on contact (then waits 90 f; with 0 Cycles nothing happens) |
 | MEGA TROJAN | 70 | 0.14 | 8 | 24 | 500 | boss; drops an NVRAM chip and 8 packets; never mutates |
 | Rogue Process | 2 × HP left (at least 4 × the wave's HP scale); a Trojan 1.5 × HP left | 0.32 | 2 | 3 | 30 | Registry mutation; encrypted (absorbs 2 hits unless tagged); forks 2 threads when first hurt; leaves leak pools |
 | Thread | 2 | 0.50 | 1 | 1 | 10 | forked child |
@@ -141,7 +141,9 @@ One endless run; persistent firmware (section 13).
 | SHOP SLOT | +1 offer | 10 |
 | FREE REROLL | first reroll each shop free | 8 |
 
-RESPEC refunds every shard. Shards for a run: waves cleared + floor(score / 2000) + NVRAM chips collected.
+RESPEC refunds every shard. Shards for a run: waves cleared + floor(score / 2000) + NVRAM chips collected. They are
+banked however the run ends: KERNEL PANIC, or RESTART RUN and QUIT TO TITLE from the pause menu (an abandoned run
+is not recorded in the top 10).
 
 ## 9. Scoring
 

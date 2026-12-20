@@ -77,6 +77,21 @@ const hold = (p) => { const e = p.mkEnemy('packet', 8, 20); e.sp = 0; return e; 
   p.cycles = 10; p.mkEnemy('spy', p.dmn.x, p.dmn.y); vm.run(1);
   ok(near(p.cycles, 7, 0.01), 'spyware touching the daemon steals 3 Cycles', `${p.cycles}`);
 }
+{
+  const vm = newGame(12), p = vm.probe(); pick(vm, p, 'run'); p.queue = []; p.enemies.length = 0; p.weapons.length = 0; for (const t of p.towers) t.on = false;
+  p.cycles = 0; hold(p); vm.run(1); sfxLog(vm);
+  const spy = p.mkEnemy('spy', p.dmn.x, p.dmn.y); vm.run(1);
+  ok(!sfxLog(vm).some(([n]) => n === p.SFX.back) && spy.sc === 0, 'at 0 Cycles a spyware takes nothing: no steal sound, no cooldown');
+  p.cycles = 5; vm.run(1);
+  ok(near(p.cycles, 2, 0.01), 'and steals as soon as there are Cycles again', `${p.cycles}`);
+}
+{ // abandoning a run banks its shards (doc 14: never lost), without a top-10 entry
+  for (const [sel, name, end] of [[1, 'RESTART RUN', 'shop'], [2, 'QUIT TO TITLE', 'title']]) {
+    const vm = newGame(13), p = vm.probe(); pick(vm, p, 'run'); p.wave = 5; p.score = 4100; vm.run(2);
+    vm.press('START'); for (let k = 0; k < sel; k++) vm.press('DOWN'); vm.press('A');
+    ok(p.state === end && vm.m.save[p.NV_SHARDS] === 4 + 2 && !p.topTen()[0].score, `${name} banks the run's shards (4 waves cleared + 2 for the score) and records no score`, `${vm.m.save[p.NV_SHARDS]}`);
+  }
+}
 
 // Waves.
 {
